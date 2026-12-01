@@ -113,6 +113,13 @@
   .btn-primary { background:var(--accent); color:#fff; }
   .btn-primary:hover { background:var(--accent2); }
   .btn-ghost { background:var(--surface2); color:var(--text); border:1px solid var(--border); }
+  .install-row { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+  button.btn { font-family:inherit; cursor:pointer; appearance:none; }
+  button.btn svg { vertical-align:-3px; margin-inline-end:6px; }
+  .ios-hint { max-width:520px; margin:14px auto 0; text-align:start; background:var(--surface2); border:1px solid var(--border); border-radius:14px; padding:14px 18px; }
+  .ios-hint p { margin:0; }
+  .ios-hint ol { margin:8px 0 12px; padding-inline-start:22px; line-height:2; }
+  .ios-hint button { background:var(--accent); color:#fff; border:none; border-radius:999px; padding:8px 20px; font-family:inherit; font-weight:700; cursor:pointer; }
   .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:40px 0; }
   .stat { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px 10px; text-align:center; }
   .stat b { display:block; font-size:clamp(22px,4vw,30px); color:var(--accent); }
@@ -155,8 +162,21 @@
     <h1>Live satellite TV <span>online</span> — no dish required, just the internet.</h1>
     <p class="tagline">Watch Satellite TV is a free, open-source web app to watch satellite TV online, with thousands of free live TV channels and satellite channels from around the world, playing directly in your browser. No install, no sign-up.</p>
     <div class="cta-row">
-      <a class="btn btn-primary" href="https://mahvareh-online.github.io/app/">Watch channels</a>
+      <a class="btn btn-primary" href="https://mahvareh-online.github.io/app/">Watch online</a>
       <a class="btn btn-ghost" href="https://github.com/mahvareh-online/mahvareh-online">View on GitHub</a>
+    </div>
+    <div class="install-row" id="installRow">
+      <button type="button" class="btn btn-ghost" id="installAndroid"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Install on Android</button>
+      <button type="button" class="btn btn-ghost" id="installIos"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Install on iOS</button>
+    </div>
+    <div class="ios-hint" id="iosHint" hidden>
+      <p><b>Install on iPhone:</b></p>
+      <ol>
+        <li>Tap the Share button (square with an arrow pointing up)</li>
+        <li>Choose “Add to Home Screen”</li>
+        <li>Tap Add — the Satellite Online icon appears on your home screen</li>
+      </ol>
+      <button type="button" id="iosHintClose">Got it</button>
     </div>
     <div class="orbit-wrap" id="orbit-wrap" aria-hidden="true"><canvas id="orbit-canvas"></canvas></div>
   </header>
@@ -253,5 +273,43 @@
   { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" } }
 </script>
 <script type="module" src="/hero-3d.js?v=2"></script>
+<script>
+  // PWA install buttons: Android uses the browser install prompt,
+  // iOS has no programmatic install, so it shows the Share steps.
+  (function () {
+    var deferredPrompt = null;
+    var androidBtn = document.getElementById('installAndroid');
+    var iosBtn = document.getElementById('installIos');
+    var iosHint = document.getElementById('iosHint');
+    var iosClose = document.getElementById('iosHintClose');
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (standalone) {
+      var row = document.getElementById('installRow');
+      if (row) row.style.display = 'none';
+    }
+    if (androidBtn) {
+      androidBtn.addEventListener('click', function () {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(function () { deferredPrompt = null; });
+        } else {
+          window.location.href = 'https://mahvareh-online.github.io/app/';
+        }
+      });
+    }
+    if (iosBtn) {
+      iosBtn.addEventListener('click', function () {
+        if (iosHint) iosHint.hidden = !iosHint.hidden;
+      });
+    }
+    if (iosClose) {
+      iosClose.addEventListener('click', function () { if (iosHint) iosHint.hidden = true; });
+    }
+  })();
+</script>
 </body>
 </html>
