@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="color-scheme" content="dark">
+<script>
+/* TV browsers (2027-01-01, Samsung TV report): the landing is a
+   marketing page — a TV remote cannot use it, and old Tizen/webOS
+   Chromium renders it broken/light (no CSS var()/clamp()/grid).
+   Detect TV user agents BEFORE any stylesheet/font loads and go
+   straight to the D-pad TV version at /tv/ (location.replace, so
+   Back does not bounce back here and re-redirect). Escape hatch:
+   ?noredirect stays on the landing and shows a TV-version banner
+   instead. The landing language seeds the TV app language
+   (msat_lang) only when the TV app has no saved language yet.
+   Plain ES5: this must parse on Chromium 38-era TV browsers. */
+(function () {
+  var ua = (navigator && navigator.userAgent) || '';
+  var isTv = /SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|Android TV|Google TV|BRAVIA|HbbTV|VIDAA|Viera|CrKey|AFT[A-Z]|Roku|AppleTV/i.test(ua);
+  var root = document.documentElement;
+  function addClass(c) {
+    if (root.className.indexOf(c) === -1) root.className += (root.className ? ' ' : '') + c;
+  }
+  /* Legacy-engine classes drive the compat CSS at the end of the
+     style block (concrete dark colors, no clamp/grid layout). */
+  var supports = (window.CSS && window.CSS.supports) ? function (p, v) {
+    try { return window.CSS.supports(p, v); } catch (e) { return false; }
+  } : function () { return false; };
+  if (!supports('color', 'var(--x)') || !supports('font-size', 'clamp(1px,2vw,3px)')) addClass('legacy');
+  if (!supports('display', 'grid')) addClass('no-grid');
+  if (!isTv) return;
+  addClass('tv-browser');
+  var search = window.location.search || '';
+  var noRedirect = /[?&]noredirect(=|&|$)/.test(search);
+  if (!noRedirect) {
+    try {
+      if (!window.localStorage.getItem('msat_lang')) {
+        window.localStorage.setItem('msat_lang', 'fa');
+      }
+    } catch (e) { /* storage unavailable: TV app defaults to fa */ }
+    window.location.replace('tv/' + search);
+    return;
+  }
+  /* ?noredirect on a TV: offer the TV version up top, focused so
+     the remote OK button opens it. */
+  function banner() {
+    if (!document.body || document.getElementById('tvBanner')) return;
+    var bar = document.createElement('div');
+    bar.id = 'tvBanner';
+    bar.className = 'tv-banner';
+    var text = document.createElement('span');
+    text.textContent = 'نسخه‌ی مخصوص تلویزیون برای این صفحه آماده‌ست.';
+    var link = document.createElement('a');
+    link.href = 'tv/';
+    link.textContent = 'رفتن به نسخه‌ی تلویزیون';
+    bar.appendChild(text);
+    bar.appendChild(link);
+    document.body.insertBefore(bar, document.body.firstChild);
+    try { link.focus(); } catch (e) { /* focus is a nicety */ }
+  }
+  if (document.addEventListener) document.addEventListener('DOMContentLoaded', banner);
+})();
+</script>
+<title>Mahvareh Online | ماهواره آنلاین — پخش زنده شبکه‌های ماهواره‌ای</title>
+<meta name="description" content="ماهواره آنلاین رایگان؛ بیش از ۲۰٬۰۰۰ شبکه‌ی ماهواره‌ای و تلویزیونی زنده از ۱۸۵+ کشور رو بدون دیش، فقط با اینترنت و مستقیم توی مرورگر تماشا کن. بدون نصب و بدون ثبت‌نام.">
+<meta name="keywords" content="ماهواره آنلاین، تماشای ماهواره آنلاین، ماهواره زنده، پخش زنده ماهواره، شبکه‌های ماهواره‌ای، ماهواره، تماشای آنلاین تلویزیون، IPTV رایگان، تلویزیون زنده رایگان، پخش زنده تلویزیون">
+<link rel="canonical" href="https://mahvareh-online.github.io/">
+<link rel="alternate" hreflang="fa" href="https://mahvareh-online.github.io/">
+<link rel="alternate" hreflang="en" href="https://mahvareh-online.github.io/en/">
+<link rel="alternate" hreflang="ar" href="https://mahvareh-online.github.io/ar/">
+<link rel="alternate" hreflang="zh" href="https://mahvareh-online.github.io/zh/">
+<link rel="alternate" hreflang="ru" href="https://mahvareh-online.github.io/ru/">
+<link rel="alternate" hreflang="x-default" href="https://mahvareh-online.github.io/">
+<meta property="og:title" content="ماهواره آنلاین — پخش زنده شبکه‌های ماهواره‌ای">
+<meta property="og:description" content="ماهواره آنلاین رایگان؛ بیش از ۲۰٬۰۰۰ شبکه‌ی ماهواره‌ای زنده از ۱۸۵+ کشور. بدون دیش — فقط با اینترنت. رایگان و متن‌باز، مستقیم توی مرورگر.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mahvareh-online.github.io/">
+<meta property="og:site_name" content="ماهواره آنلاین">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://mahvareh-online.github.io/app/icon-512.png">
+<meta name="twitter:image" content="https://mahvareh-online.github.io/app/icon-512.png">
+<link rel="icon" type="image/png" href="app/icon-192.png">
+<link rel="apple-touch-icon" href="app/icon-192.png">
+<meta name="twitter:title" content="ماهواره آنلاین — پخش زنده شبکه‌های ماهواره‌ای">
+<meta name="twitter:description" content="ماهواره آنلاین رایگان؛ بیش از ۲۰٬۰۰۰ شبکه‌ی ماهواره‌ای زنده از ۱۸۵+ کشور. بدون دیش — فقط با اینترنت. رایگان و متن‌باز، مستقیم توی مرورگر.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/vazirmatn@5.2.5/index.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "ماهواره آنلاین",
+  "alternateName": "Mahvareh Online",
+  "description": "ماهواره آنلاین رایگان و متن‌باز؛ پخش زنده‌ی شبکه‌های ماهواره‌ای و IPTV مستقیم توی مرورگر. بیش از ۲۰٬۰۰۰ شبکه‌ی تلویزیونی زنده از بیش از ۱۸۵ کشور — بدون دیش، فقط با اینترنت.",
+  "keywords": "ماهواره آنلاین، تماشای ماهواره آنلاین، ماهواره زنده، پخش زنده ماهواره، شبکه‌های ماهواره‌ای",
+  "applicationCategory": "EntertainmentApplication",
+  "operatingSystem": "Web browser",
+  "url": "https://mahvareh-online.github.io/",
+  "inLanguage": ["fa", "en", "ar", "zh", "ru"],
+  "offers": { "@type": "Offer", "price": 0, "priceCurrency": "USD" },
+  "isAccessibleForFree": true,
+  "sameAs": [
+    "https://github.com/mahvareh-online/mahvareh-online"
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "ماهواره آنلاین چیه و چطور کار می‌کنه؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "ماهواره آنلاین یعنی تماشای شبکه‌های ماهواره‌ای از طریق اینترنت، بدون دیش و رسیور. کافیه وب‌اپ رو باز کنی، یه شبکه رو انتخاب کنی و مستقیم توی مرورگر تماشا کنی."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "ماهواره آنلاین واقعاً رایگانه؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "بله. کاملاً رایگانه — بدون اشتراک، بدون دوره‌ی آزمایشی، بدون هزینه‌ی پنهان. پروژه متن‌بازه و روی زیرساخت رایگان اجرا می‌شه."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "به دیش ماهواره نیاز دارم؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "نه. شبکه‌ها از طریق اینترنت و مستقیم توی مرورگر پخش می‌شن. فقط به اینترنت نیاز داری — بدون دیش، بدون رسیور، بدون آنتن."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "روی چه دستگاه‌هایی کار می‌کنه؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "روی هر دستگاهی که مرورگر داشته باشه — گوشی، تبلت و کامپیوتر، آیفون و اندروید. برای اندروید و Android TV اپ هم هست."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "قانونیه؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "این اپ استریم‌های زنده‌ی عمومی رو از دایرکتوری‌های عمومی IPTV (مثل iptv-org) لیست می‌کنه. خودش ویدیو میزبانی نمی‌کنه؛ پخش مستقیم از دستگاه تو به منبع استریمه."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "چرا یه شبکه پخش نمی‌شه؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "بعضی استریم‌ها فقط از بعضی کشورها قابل دسترسی‌ان، یا پخش‌کننده اون‌ها رو حذف کرده. شبکه‌های مرده به‌مرور حذف می‌شن؛ اگر شبکه‌ای خرابه، از داخل اپ گزارش بده."
+      }
+    }
+  ]
+}
+</script>
+<style>
+@font-face{font-family:'SiteBody';src:url('https://mahvareh-online.reza-shakeri.workers.dev/fonts/body-vf.woff2') format('woff2-variations');font-weight:100 1000;font-display:swap}
+@font-face{font-family:'SiteHeadings';src:url('https://mahvareh-online.reza-shakeri.workers.dev/fonts/headings-vf.woff2') format('woff2-variations');font-weight:100 1000;font-display:swap}
+:root{--bg:#0b0b0d;--panel:#141417;--panel2:#1b1b1f;--line:#26262c;--text:#f5f5f4;--muted:#a8a8b3;--red:#f2403c;--red-d:#c81e2b;--radius:18px}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'SiteBody','Vazirmatn Variable',Vazirmatn,Tahoma,system-ui,sans-serif;line-height:1.9;overflow-x:hidden}
+h1,h2,h3,.btn,.stat b{font-family:'SiteHeadings','Vazirmatn Variable',Vazirmatn,Tahoma,system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:6px}
+/* nav */
+nav{position:fixed;inset:0 0 auto 0;z-index:50;background:rgba(11,11,13,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:16px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:0 1 auto;overflow:hidden;font-family:'SiteHeadings','Vazirmatn Variable',Vazirmatn,Tahoma,system-ui,sans-serif;font-weight:800;font-size:21px;text-decoration:none}
+.brand-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brand img{width:42px;height:42px;border-radius:11px}
+.nav-links{display:flex;gap:22px;margin-inline-start:12px}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:15.5px;position:relative;padding:4px 0}
+.nav-links a::after{content:"";position:absolute;inset-inline-start:0;bottom:0;height:2px;width:0;background:var(--red);transition:width .25s}
+.nav-links a:hover{color:var(--text)} .nav-links a:hover::after{width:100%}
+.lang-switch{margin-inline-start:auto;position:relative;flex:none}
+.lang-btn{display:inline-flex;align-items:center;gap:6px;height:42px;min-height:42px;padding:0 14px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:999px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.2s}
+.lang-btn:hover,.lang-switch.open .lang-btn{border-color:var(--red)}
+.lang-btn .chev{transition:transform .2s;color:var(--muted)}
+.lang-switch.open .lang-btn .chev{transform:rotate(180deg)}
+.lang-menu{position:absolute;top:calc(100% + 8px);inset-inline-end:0;z-index:60;min-width:176px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 24px 60px rgba(0,0,0,.55);opacity:0;visibility:hidden;transform:translateY(-6px);transition:.18s}
+.lang-switch.open .lang-menu{opacity:1;visibility:visible;transform:none}
+.lang-menu a{display:flex;align-items:center;gap:9px;min-height:46px;padding:10px 14px;border-radius:11px;color:var(--muted);text-decoration:none;font-size:16px;transition:.15s}
+.lang-menu a:hover,.lang-menu a:focus-visible{background:var(--panel2);color:var(--text)}
+.lang-menu a[aria-current]{color:var(--red);font-weight:800}
+.lang-menu a svg{margin-inline-start:auto;flex:none}
+.nav-cta{display:inline-flex;align-items:center;justify-content:center;flex:none;background:var(--red);color:#fff;text-decoration:none;font-family:'SiteHeadings','Vazirmatn Variable',Vazirmatn,Tahoma,system-ui,sans-serif;font-weight:800;height:42px;padding:0 18px;border-radius:999px;font-size:14.5px;white-space:nowrap;transition:.2s}
+.nav-cta:hover{background:var(--red-d);transform:translateY(-1px)}
+.nav-cta:active{transform:translateY(1px)}
+/* hero: one screen */
+.hero{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:120px 0 64px;position:relative}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(720px 420px at 82% 18%,rgba(242,64,60,.16),transparent 65%),radial-gradient(560px 380px at 8% 88%,rgba(242,64,60,.07),transparent 60%);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;position:relative;width:100%}
+.hero-grid>*{min-width:0}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;border:1px solid var(--line);border-radius:999px;padding:5px 14px;margin-bottom:22px}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+h1{font-size:clamp(38px,4.7vw,60px);line-height:1.28;font-weight:900;letter-spacing:-.5px;overflow-wrap:break-word}
+h1 .red{color:var(--red)}
+.lede{color:var(--muted);font-size:clamp(16px,1.6vw,19px);margin:20px 0 30px;max-width:34em}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:15px 30px;border-radius:999px;font-weight:800;font-size:16px;text-decoration:none;transition:.2s;border:1px solid transparent}
+.btn svg{flex:none}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{background:var(--red-d);transform:translateY(-2px)}
+.btn-ghost{background:var(--panel2);color:var(--text);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--red);transform:translateY(-2px)}
+.btn:active{transform:translateY(1px)}
+.hero-note{color:var(--muted);font-size:14px;margin-top:16px}
+/* real product UI mock */
+.phone{background:var(--panel);border:1px solid var(--line);border-radius:34px;padding:14px;max-width:400px;margin:0 auto;width:100%;box-shadow:0 40px 90px rgba(0,0,0,.55)}
+.screen{background:#0d0d0f;border-radius:24px;overflow:hidden}
+.screen-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px}
+.screen-head b{font-size:17px}
+.chip{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.player{margin:0 14px;border-radius:16px;aspect-ratio:16/9;background:linear-gradient(135deg,#3a0d12,#7a1220 55%,#1a1a20);position:relative;display:flex;align-items:center;justify-content:center}
+.player .play{width:58px;height:58px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(242,64,60,.45)}
+.live{position:absolute;top:12px;inset-inline-start:12px;background:var(--red);color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:1px 9px}
+.q{position:absolute;bottom:12px;inset-inline-end:12px;background:rgba(0,0,0,.55);font-size:12px;border-radius:6px;padding:1px 8px}
+.now{padding:12px 16px 4px;font-weight:700}
+.tools{display:flex;gap:8px;padding:10px 14px 14px}
+.tools span{flex:1;height:38px;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.search{margin:2px 14px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:14px;padding:8px 16px}
+.rows{padding:0 14px 16px;display:grid;gap:8px}
+.row{display:flex;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;transition:.2s}
+.row:hover{transform:translateY(-2px);border-color:#3a3a42}
+.row .thumb{width:44px;height:44px;border-radius:11px;background:linear-gradient(135deg,#26262e,#17171c);display:flex;align-items:center;justify-content:center;color:var(--red);flex:none}
+.row b{display:block;font-size:15px;line-height:1.5}
+.row small{color:var(--muted);font-size:12px}
+.row .badge{margin-inline-start:auto;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 7px}
+/* entrance */
+[data-enter]>*{opacity:0;transform:translateY(18px);animation:enter .8s cubic-bezier(.2,.7,.2,1) forwards}
+[data-enter]>*:nth-child(2){animation-delay:.08s}[data-enter]>*:nth-child(3){animation-delay:.16s}[data-enter]>*:nth-child(4){animation-delay:.24s}[data-enter]>*:nth-child(5){animation-delay:.32s}
+@keyframes enter{to{opacity:1;transform:none}}
+/* sections: one idea each */
+section{padding:96px 0}
+.sec-head{max-width:640px;margin-bottom:44px}
+.sec-head h2{font-size:clamp(28px,3.6vw,42px);font-weight:900;line-height:1.4}
+.sec-head p{color:var(--muted);margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.stat.installs{background:linear-gradient(160deg,rgba(242,64,60,.16),rgba(242,64,60,.04))}
+.stat b{font-variant-numeric:tabular-nums}
+.stat{padding:34px 22px;background:var(--panel)}
+.stat+.stat{border-inline-start:1px solid var(--line)}
+.stat b{display:block;font-size:clamp(30px,3.4vw,44px);font-weight:900;color:var(--red);line-height:1.3}
+.stat span{color:var(--muted);font-size:15px}
+.band{background:var(--panel);border-block:1px solid var(--line)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px;transition:.25s}
+.band .card{background:var(--panel2)}
+.card:hover{transform:translateY(-3px);border-color:#3a3a42}
+.card .ic{width:46px;height:46px;border-radius:13px;background:rgba(242,64,60,.12);color:var(--red);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.card h3{font-size:18px;margin-bottom:6px}
+.card p{color:var(--muted);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
+.step{border-top:2px solid var(--line);padding-top:22px;counter-increment:s}
+.step::before{content:counter(s,decimal-leading-zero);display:block;font-size:15px;font-weight:900;color:var(--red);margin-bottom:10px}
+.step h3{font-size:19px;margin-bottom:6px}
+.step p{color:var(--muted);font-size:15px}
+.devices{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.device{display:flex;gap:18px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px;text-decoration:none;transition:.25s}
+.device:hover{transform:translateY(-3px);border-color:var(--red)}
+.device .ic{width:50px;height:50px;flex:none;border-radius:14px;background:rgba(242,64,60,.12);color:var(--red);display:flex;align-items:center;justify-content:center}
+.device h3{font-size:18px}
+.device p{color:var(--muted);font-size:15px}
+.device .go{margin-inline-start:auto;color:var(--red);font-weight:800;flex:none}
+.faq details{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px 22px;margin-bottom:12px}
+.faq summary{cursor:pointer;font-weight:800;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--red);font-size:22px;line-height:1.2}
+.faq details[open] summary::after{content:"−"}
+.faq p{color:var(--muted);margin-top:10px;max-width:62em}
+.closing{text-align:center;padding:120px 0}
+.closing h2{font-size:clamp(34px,5vw,58px);font-weight:900;line-height:1.35}
+.closing h2 .red{color:var(--red)}
+.closing p{color:var(--muted);margin:16px auto 32px;max-width:36em}
+footer{border-top:1px solid var(--line);padding:44px 0 52px;color:var(--muted);font-size:14px}
+.foot{display:flex;gap:28px;flex-wrap:wrap;align-items:center}
+.foot nav{position:static;background:none;border:none;backdrop-filter:none;display:flex;gap:22px}
+.foot a{color:var(--muted);text-decoration:none}.foot a:hover{color:var(--text)}
+.foot .sp{margin-inline-start:auto}
+@media(max-width:900px){
+ .nav-links{display:none}
+ .hero-grid{grid-template-columns:1fr;gap:44px}
+ .hero{padding-top:104px}
+ .cards,.steps{grid-template-columns:1fr}
+ .devices{grid-template-columns:1fr}
+ .stats{grid-template-columns:1fr 1fr}
+ .stat.installs{grid-column:1/-1}
+ .stat:nth-child(2),.stat:nth-child(4){border-inline-start:none}
+ .stat:nth-child(n+2){border-top:1px solid var(--line)}
+ section{padding:72px 0}
+}
+@media(max-width:480px){
+ .wrap{padding:0 12px}
+ .nav-in{gap:7px;height:64px}
+ .brand{gap:8px;font-size:18px}.brand img{width:38px;height:38px;flex:none}
+ .nav-cta{height:38px;min-height:38px;padding:0 12px;font-size:13.5px}
+ .btn{padding:14px 18px;font-size:15px;min-width:0}
+ .lang-btn{height:38px;min-height:38px;padding:0 9px;font-size:0;gap:4px}
+ .hero{padding-top:112px}
+ .actions .btn{flex:1;justify-content:center}
+}
+@media(max-width:400px){
+ .wrap{padding:0 10px}
+ .nav-in{gap:4px}
+ .brand{gap:5px;font-size:16px}.brand img{width:38px;height:38px}
+ .nav-cta{padding:0 8px;font-size:12.5px}
+ .lang-btn{padding:0 6px;gap:2px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
+ [data-enter]>*{opacity:1;transform:none}
+ html{scroll-behavior:auto}
+}
+
+/* ===== preview2: frontend-design + web-design-guidelines + sleek/premium/immersive ===== */
+:root{--red-btn:#d92b26;--red-btn-hover:#b91f1c;--muted:#b6b6c0;--line:#2b2b33}
+html{color-scheme:dark;scroll-padding-top:84px}
+body{-webkit-tap-highlight-color:transparent}
+a,button,summary{touch-action:manipulation}
+h1,h2{text-wrap:balance}
+.stat b{font-variant-numeric:tabular-nums}
+section[id]{scroll-margin-top:84px}
+.skip{position:fixed;top:-60px;inset-inline-start:16px;z-index:100;background:var(--red-btn);color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;text-decoration:none;transition:top .2s}
+.skip:focus{top:12px}
+.btn-red,.nav-cta,.live,.player .play{background:var(--red-btn)}
+.btn-red:hover,.nav-cta:hover{background:var(--red-btn-hover)}
+.btn,.nav-cta,.lang-btn,.card,.device,.row{transition:transform .2s ease,background-color .2s ease,border-color .2s ease,color .2s ease}
+.lang-menu{transition:opacity .18s ease,transform .18s ease,visibility .18s}
+.nav-links a::after{transition:width .25s ease}
+.lang-btn .chev{transition:transform .2s ease}
+.lang-menu a{transition:background-color .15s ease,color .15s ease}
+/* signature: orbit rings behind the phone (subject = satellite) */
+.hero{overflow:clip}
+.hero::after{content:"";position:absolute;width:760px;height:760px;border-radius:50%;inset-inline-end:-180px;top:50%;transform:translateY(-52%);background:
+ radial-gradient(circle,transparent 0 31%,rgba(242,64,60,.28) 31.2% 31.45%,transparent 31.7%),
+ radial-gradient(circle,transparent 0 42%,rgba(245,245,244,.10) 42.2% 42.4%,transparent 42.7%),
+ radial-gradient(circle,transparent 0 53%,rgba(242,64,60,.16) 53.2% 53.4%,transparent 53.7%);
+ pointer-events:none}
+.phone{position:relative;z-index:1}
+/* channel ticker: real channel logos as the divider (immersive storytelling) */
+.ticker{border-block:1px solid var(--line);background:var(--panel);overflow:hidden;padding:16px 0;direction:ltr}
+.ticker-track{display:flex;align-items:center;width:max-content;animation:tick 46s linear infinite}
+.ticker:hover .ticker-track{animation-play-state:paused}
+.ticker .logo{flex:none;display:inline-flex;align-items:center;justify-content:center;height:60px;min-width:78px;padding:8px 16px;margin:0 8px;background:#1b1b21;border:1px solid var(--line);border-radius:14px}
+.ticker .logo.light{background:#f4f4f5}
+.ticker img{height:44px;width:auto;max-width:124px;object-fit:contain;display:block}
+@keyframes tick{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.ticker-track{animation:none}}
+/* premium polish: quieter cards, one shadow system */
+.card,.device,.faq details{box-shadow:0 1px 0 rgba(255,255,255,.03) inset}
+.card .ic,.device .ic{background:rgba(242,64,60,.10);border:1px solid rgba(242,64,60,.18)}
+.stat b{letter-spacing:-.5px}
+.lede{line-height:2}
+@media(max-width:900px){.hero{overflow:clip}
+.hero::after{width:520px;height:520px;inset-inline-end:-240px;top:auto;bottom:-160px;transform:none}}
+
+.donate{padding:20px 0 10px}
+.donate .box{border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:28px}
+.donate h2{font-size:clamp(24px,3.4vw,34px);font-weight:900}
+.donate .lead{color:var(--muted);margin:10px 0 18px;max-width:46em}
+.donate details{border-top:1px solid var(--line);padding-top:16px}
+.donate summary{cursor:pointer;font-weight:800;list-style:none;display:flex;justify-content:space-between;gap:16px;min-height:44px;align-items:center}
+.donate summary::-webkit-details-marker{display:none}
+.donate summary::after{content:"+";color:var(--red);font-size:22px;line-height:1}
+.donate details[open] summary::after{content:"−"}
+.drow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.drow .who{min-width:150px}
+.drow .who b{display:block;font-size:15px}
+.drow .who span{color:var(--muted);font-size:12px;display:block;margin-top:2px;word-break:break-word}
+.drow code{flex:1;min-width:0;direction:ltr;text-align:left;font-size:13px;color:var(--muted);word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace}
+.dcopy{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-weight:800;cursor:pointer}
+.dcopy:active{transform:scale(.97)}
+.donate .note{color:var(--muted);font-size:13px;margin-top:14px}
+@media(max-width:640px){.drow{flex-wrap:wrap}.drow .who{min-width:0;flex:1}.drow code{flex-basis:100%;order:3}.donate .box{padding:22px 18px}}
+
+.sponsors{padding:20px 0 10px}
+.sponsors .box{border:1px solid rgba(245,197,66,.45);border-radius:18px;background:var(--panel);padding:28px}
+.sponsors h2{font-size:clamp(24px,3.4vw,34px);font-weight:900}
+.sponsor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:18px}
+.sponsor-card{display:block;border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:inherit;background:rgba(255,255,255,.02)}
+.sponsor-card img{width:52px;height:52px;border-radius:10px;object-fit:contain;background:#fff;margin-bottom:10px}
+.sponsor-card b{display:block;font-size:18px}
+.sponsor-card span{color:var(--muted);display:block;margin-top:6px;line-height:1.7}
+.sponsor-cta{display:inline-block;margin-top:16px;font-weight:800;color:#f5c542}
+
+/* ===== old-TV / legacy-browser compat (2027-01-01) =====
+   Samsung Tizen (Chromium 47-76), LG webOS and other old TV
+   browsers lack CSS var()/clamp()/grid/flex-gap/logical
+   properties: every var() declaration was dropped there, so the
+   page rendered white/broken. Concrete dark colors below apply
+   to ALL browsers (same palette as the variables, so modern
+   rendering is unchanged); layout fallbacks are scoped to the
+   html.legacy / html.no-grid classes the head script sets when
+   the engine lacks clamp()/var()/grid. TV UAs are redirected to
+   /tv/ anyway — this is for ?noredirect and undetected TVs. */
+html{background:#0b0b0d}
+body{background:#0b0b0d;color:#f5f5f4}
+nav{border-bottom:1px solid #2b2b33}
+.nav-links a{color:#b6b6c0}.nav-links a::after{background:#f2403c}
+.nav-links a:hover{color:#f5f5f4}
+.lang-btn{background:#1b1b1f;color:#f5f5f4;border:1px solid #2b2b33}
+.lang-btn:hover,.lang-switch.open .lang-btn{border-color:#f2403c}
+.lang-btn .chev{color:#b6b6c0}
+.lang-menu{background:#141417;border:1px solid #2b2b33}
+.lang-menu a{color:#b6b6c0}
+.lang-menu a:hover,.lang-menu a:focus{background:#1b1b1f;color:#f5f5f4}
+.lang-menu a[aria-current]{color:#f2403c}
+.nav-cta{background:#d92b26;color:#fff}.nav-cta:hover{background:#b91f1c}
+.eyebrow{color:#b6b6c0;border:1px solid #2b2b33}.eyebrow i{background:#f2403c}
+h1 .red,.closing h2 .red{color:#f2403c}
+.lede,.hero-note,.sec-head p,.card p,.step p,.device p,.faq p,.closing p{color:#b6b6c0}
+.btn-red{background:#d92b26;color:#fff}.btn-red:hover{background:#b91f1c}
+.btn-ghost{background:#1b1b1f;color:#f5f5f4;border-color:#2b2b33}
+.btn-ghost:hover{border-color:#f2403c}
+.phone{background:#141417;border:1px solid #2b2b33}
+.chip{color:#b6b6c0;border:1px solid #2b2b33}
+.player .play,.live{background:#d92b26}
+.tools span{border:1px solid #2b2b33;color:#b6b6c0}
+.search{border:1px solid #2b2b33;color:#b6b6c0}
+.row{background:#1b1b1f;border:1px solid #2b2b33}
+.row .thumb{color:#f2403c}.row small{color:#b6b6c0}
+.row .badge{color:#b6b6c0;border:1px solid #2b2b33}
+.stats{border:1px solid #2b2b33;border-radius:18px}
+.stat{background:#141417}.stat b{color:#f2403c}.stat span{color:#b6b6c0}
+.band{background:#141417;border-top:1px solid #2b2b33;border-bottom:1px solid #2b2b33}
+.card{background:#141417;border:1px solid #2b2b33;border-radius:18px}
+.band .card{background:#1b1b1f}
+.card .ic,.device .ic{color:#f2403c}
+.step{border-top:2px solid #2b2b33}.step::before{color:#f2403c}
+.device{background:#141417;border:1px solid #2b2b33;border-radius:18px}
+.device:hover{border-color:#f2403c}.device .go{color:#f2403c}
+.faq details{border:1px solid #2b2b33;background:#141417}
+.faq summary::after,.donate summary::after{color:#f2403c}
+footer{border-top:1px solid #2b2b33;color:#b6b6c0}
+.foot a{color:#b6b6c0}.foot a:hover{color:#f5f5f4}
+.ticker{border-top:1px solid #2b2b33;border-bottom:1px solid #2b2b33;background:#141417}
+.ticker .logo{border:1px solid #2b2b33}
+.donate .box{border:1px solid #2b2b33;background:#141417}
+.donate .lead,.donate .note,.drow .who span,.drow code{color:#b6b6c0}
+.donate details,.drow{border-top:1px solid #2b2b33}
+.dcopy{border:1px solid #2b2b33;color:#f5f5f4}
+.sponsors .box{background:#141417}
+.sponsor-card{border:1px solid #2b2b33}.sponsor-card span{color:#b6b6c0}
+.skip{background:#d92b26}
+/* TV-version banner (?noredirect on a TV browser) */
+.tv-banner{position:relative;z-index:60;background:#1b1b1f;border-bottom:2px solid #f2403c;color:#f5f5f4;text-align:center;padding:88px 20px 20px;font-size:20px;font-weight:700}
+.tv-banner a{display:inline-block;margin:8px 12px 0;background:#d92b26;color:#fff;text-decoration:none;font-weight:800;padding:14px 30px;border-radius:999px}
+.tv-banner a:focus{outline:3px solid #f5f5f4;outline-offset:3px}
+/* legacy layout: no clamp()/svh/inset/logical/flex-gap */
+html.legacy body{font-family:Tahoma,Arial,sans-serif}
+html.legacy nav{top:0;left:0;right:0}
+html.legacy .hero{min-height:0;overflow:hidden}
+html.legacy .hero::after{display:none}
+html.legacy h1{font-size:52px}
+html.legacy .lede{font-size:18px}
+html.legacy .sec-head h2{font-size:38px}
+html.legacy .stat b{font-size:40px}
+html.legacy .donate h2,html.legacy .sponsors h2{font-size:32px}
+html.legacy .closing h2{font-size:52px}
+html.legacy .player{height:210px}
+html.legacy [data-enter]>*{opacity:1;transform:none;animation:none}
+html.legacy .ticker-track{animation:none}
+html.legacy a:focus,html.legacy button:focus,html.legacy summary:focus{outline:3px solid #f2403c;outline-offset:3px}
+html.legacy .nav-in>*,html.legacy .brand>*,html.legacy .actions>*,
+html.legacy .tools>*,html.legacy .foot>*,html.legacy .drow>*{margin-left:6px;margin-right:6px}
+html.legacy .nav-links a{margin-left:11px;margin-right:11px}
+html.legacy .card,html.legacy .step,html.legacy .device,
+html.legacy .row,html.legacy .sponsor-card{margin-bottom:16px}
+html[dir=rtl].legacy .lang-switch,html[dir=rtl].legacy .foot .sp,
+html[dir=rtl].legacy .device .go,html[dir=rtl].legacy .row .badge,
+html[dir=rtl].legacy .lang-menu a svg{margin-right:auto}
+html[dir=ltr].legacy .lang-switch,html[dir=ltr].legacy .foot .sp,
+html[dir=ltr].legacy .device .go,html[dir=ltr].legacy .row .badge,
+html[dir=ltr].legacy .lang-menu a svg{margin-left:auto}
+html[dir=rtl].legacy .lang-menu{left:0}
+html[dir=ltr].legacy .lang-menu{right:0}
+html[dir=rtl].legacy .skip{right:16px}
+html[dir=ltr].legacy .skip{left:16px}
+html[dir=rtl].legacy .live{right:12px}
+html[dir=ltr].legacy .live{left:12px}
+html[dir=rtl].legacy .q{left:12px}
+html[dir=ltr].legacy .q{right:12px}
+html[dir=rtl].legacy .nav-links a::after{right:0}
+html[dir=ltr].legacy .nav-links a::after{left:0}
+html[dir=rtl].legacy .stat+.stat{border-right:1px solid #2b2b33}
+html[dir=ltr].legacy .stat+.stat{border-left:1px solid #2b2b33}
+/* no CSS grid (Tizen <=2018 / webOS <=4): stack the grids */
+html.no-grid .hero-grid,html.no-grid .cards,html.no-grid .steps,
+html.no-grid .devices,html.no-grid .rows,html.no-grid .sponsor-grid{display:block}
+html.no-grid .phone{margin-top:44px}
+html.no-grid .stats{display:block}
+html.no-grid .stat{display:inline-block;width:18%;vertical-align:top}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">رفتن به محتوای اصلی</a>
+<nav aria-label="ناوبری اصلی"><div class="wrap nav-in">
+  <a class="brand" href="https://mahvareh-online.github.io/"><img src="app/icon-192.png" alt="" width="42" height="42"><span class="brand-name">ماهواره آنلاین</span></a>
+  <div class="nav-links">
+    <a href="#features">امکانات</a><a href="#devices">دستگاه‌ها</a><a href="#faq">سؤال‌ها</a>
+    <a href="https://github.com/mahvareh-online/mahvareh-online">گیت‌هاب</a>
+  </div>
+  <div class="lang-switch">
+    <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="انتخاب زبان"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>فارسی<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="lang-menu" role="menu" aria-label="انتخاب زبان">
+      <a href="https://mahvareh-online.github.io/" hreflang="fa" lang="fa" aria-current="true">فارسی<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></a>
+      <a href="https://mahvareh-online.github.io/en/" hreflang="en" lang="en">English</a>
+      <a href="https://mahvareh-online.github.io/ar/" hreflang="ar" lang="ar">العربية</a>
+      <a href="https://mahvareh-online.github.io/zh/" hreflang="zh" lang="zh">中文</a>
+      <a href="https://mahvareh-online.github.io/ru/" hreflang="ru" lang="ru">Русский</a>
+    </div>
+  </div>
+  <a class="nav-cta" href="https://mahvareh-online.github.io/app/" aria-label="تماشای آنلاین"><span class="cta-label">تماشای آنلاین</span></a>
+</div></nav>
+
+<header class="hero"><div class="wrap hero-grid">
+  <div data-enter>
+    <p class="eyebrow"><i></i>پخش زنده، همین حالا</p>
+    <h1>ماهواره، <span class="red">بدون&nbsp;دیش.</span><br>فقط با اینترنت.</h1>
+    <p class="lede">بیش از ۲۰٬۰۰۰ شبکه‌ی تلویزیونی زنده از ۱۸۵+ کشور، مستقیم توی مرورگر. بدون نصب، بدون ثبت‌نام، بدون اشتراک.</p>
+    <div class="actions">
+      <a class="btn btn-red" href="https://mahvareh-online.github.io/app/"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>تماشا آنلاین</a>
+      <a class="btn btn-ghost" href="https://github.com/mahvareh-online/mahvareh-online/releases/latest/download/mahvareh-online.apk">دانلود اپ اندروید</a>
+    </div>
+    <p class="hero-note">رایگان و متن‌باز — روی گوشی، کامپیوتر و تلویزیون.</p>
+  </div>
+  <div class="phone" role="img" aria-label="نمای اپ ماهواره آنلاین: پخش زنده و فهرست شبکه‌ها">
+    <div class="screen">
+      <div class="screen-head"><b>ماهواره آنلاین</b><span class="chip">فارسی</span></div>
+      <div class="player">
+        <span class="live">زنده</span>
+        <span class="play"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></span>
+        <span class="q">1080p</span>
+      </div>
+      <p class="now">ایران اینترنشنال</p>
+      <div class="tools" aria-hidden="true">
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5l-7-4.6A4.6 4.6 0 0 1 12 9.4a4.6 4.6 0 0 1 7 6.5z" stroke-linejoin="round"/></svg></span>
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 12h4M7 15.5h7M14.5 12H17" stroke-linecap="round"/></svg></span>
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7" fill="currentColor" stroke="none"/></svg></span>
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4" stroke-linecap="round"/></svg></span>
+      </div>
+      <div class="search">جستجوی شبکه…</div>
+      <div class="rows">
+        <div class="row"><span class="thumb"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span><b>بی‌بی‌سی فارسی</b><small>اخبار</small></span><span class="badge">720p</span></div>
+        <div class="row"><span class="thumb"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span><b>جم سریس</b><small>سریال</small></span><span class="badge">1080p</span></div>
+        <div class="row"><span class="thumb"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span><b>شبکه‌ی سه</b><small>ورزشی</small></span><span class="badge">576p</span></div>
+      </div>
+    </div>
+  </div>
+</div></header>
+
+<div class="ticker" aria-hidden="true"><div class="ticker-track"><span class="logo"><img src="https://raw.githubusercontent.com/DarkNamaTv/FaTv/main/data/logos/1782140219578.png" alt="ایران اینترنشنال" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://fatv.live/logo/9c5bdcdde5c74a9bb8a694245d9d08b1-bbcper.jpg" alt="بی‌بی‌سی فارسی" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://raw.githubusercontent.com/DarkNamaTv/FaTv/main/data/logos/1782140219559.png" alt="جم سریس" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://static.telewebion.ir/channelsLogo/MWUxYmE4YjJhZTc4OWZiOTVkMzczODdkN2NjY2I4YjNiZTFjYjRiODM3NjhiMzcxOGI5YzdjMWNlODA3YjMzYg/default" alt="شبکه‌ی سه" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://static.telewebion.ir/channelsLogo/NWMwZWI1N2NiNTgzZjVhYjViNmMxNTYzZjQ0ODczZTMwZWEyZWQyMDJlN2RjMmIwNTUzYmE4NTFiZDljYzQwOQ/default" alt="شبکه‌ی نسیم" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://raw.githubusercontent.com/DarkNamaTv/FaTv/main/data/logos/1782140219640.png" alt="MBC Persia" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://raw.githubusercontent.com/DarkNamaTv/FaTv/main/data/logos/1782140219477.png" alt="رادیو جوان" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo light"><img src="https://raw.githubusercontent.com/picons/picons/master/build-source/logos/ifilm.default.svg" alt="آی‌فیلم" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/HispanTV.ir.jpg" alt="هیسپان تی‌وی" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://static.telewebion.ir/channelsLogo/efcb8d29-8ff5-47f7-926e-ad4a1a577c15/default" alt="پرس تی‌وی" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://static.telewebion.ir/channelsLogo/YjZjYTVlY2I2MGU2ZjNjOTEzZGRlYTFmODE5YTc2OGQ0M2YxMTMzNGQ5NTZiMTFmZDhiYzIzZjVkNWViZjg2Zg/default" alt="شبکه‌ی خبر" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://raw.githubusercontent.com/DarkNamaTv/FaTv/main/data/logos/1782140219453.jpg" alt="PMC" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://raw.githubusercontent.com/DarkNamaTv/FaTv/main/data/logos/1782140219481.png" alt="طلوع‌نیوز" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://static.telewebion.ir/channelsLogo/592f762d-695f-42bc-912f-ecc98546d6b5/default" alt="شبکه‌ی ورزش" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://gemlive.tv/wp-content/uploads/2024/01/final-logo.png" alt="GEM TV" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://fatv.live/logo/VOAP.png" alt="صدای آمریکا" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://raw.githubusercontent.com/DarkNamaTv/FaTv/main/data/logos/1782140219578.png" alt="ایران اینترنشنال" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://fatv.live/logo/9c5bdcdde5c74a9bb8a694245d9d08b1-bbcper.jpg" alt="بی‌بی‌سی فارسی" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://raw.githubusercontent.com/DarkNamaTv/FaTv/main/data/logos/1782140219559.png" alt="جم سریس" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://static.telewebion.ir/channelsLogo/MWUxYmE4YjJhZTc4OWZiOTVkMzczODdkN2NjY2I4YjNiZTFjYjRiODM3NjhiMzcxOGI5YzdjMWNlODA3YjMzYg/default" alt="شبکه‌ی سه" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://static.telewebion.ir/channelsLogo/NWMwZWI1N2NiNTgzZjVhYjViNmMxNTYzZjQ0ODczZTMwZWEyZWQyMDJlN2RjMmIwNTUzYmE4NTFiZDljYzQwOQ/default" alt="شبکه‌ی نسیم" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://raw.githubusercontent.com/DarkNamaTv/FaTv/main/data/logos/1782140219640.png" alt="MBC Persia" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://raw.githubusercontent.com/DarkNamaTv/FaTv/main/data/logos/1782140219477.png" alt="رادیو جوان" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo light"><img src="https://raw.githubusercontent.com/picons/picons/master/build-source/logos/ifilm.default.svg" alt="آی‌فیلم" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/HispanTV.ir.jpg" alt="هیسپان تی‌وی" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://static.telewebion.ir/channelsLogo/efcb8d29-8ff5-47f7-926e-ad4a1a577c15/default" alt="پرس تی‌وی" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://static.telewebion.ir/channelsLogo/YjZjYTVlY2I2MGU2ZjNjOTEzZGRlYTFmODE5YTc2OGQ0M2YxMTMzNGQ5NTZiMTFmZDhiYzIzZjVkNWViZjg2Zg/default" alt="شبکه‌ی خبر" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://raw.githubusercontent.com/DarkNamaTv/FaTv/main/data/logos/1782140219453.jpg" alt="PMC" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://raw.githubusercontent.com/DarkNamaTv/FaTv/main/data/logos/1782140219481.png" alt="طلوع‌نیوز" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://static.telewebion.ir/channelsLogo/592f762d-695f-42bc-912f-ecc98546d6b5/default" alt="شبکه‌ی ورزش" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://gemlive.tv/wp-content/uploads/2024/01/final-logo.png" alt="GEM TV" loading="lazy" onerror="this.parentNode.remove()"></span><span class="logo"><img src="https://fatv.live/logo/VOAP.png" alt="صدای آمریکا" loading="lazy" onerror="this.parentNode.remove()"></span></div></div>
+<main id="main">
+<section aria-label="آمار پروژه"><div class="wrap">
+  <div class="stats">
+    <div class="stat installs"><b data-count="24900" data-installs>۲۴٬۹۰۰</b><span>نصب فعال</span></div>
+    <div class="stat"><b data-count="20000" data-plus="post">۲۰٬۰۰۰+</b><span>شبکه‌ی تلویزیونی زنده</span></div>
+    <div class="stat"><b data-count="500" data-plus="pre">+۵۰۰</b><span>شبکه‌ی فارسی</span></div>
+    <div class="stat"><b data-count="185" data-plus="post">۱۸۵+</b><span>کشور تحت پوشش</span></div>
+    <div class="stat"><b data-count="194">۱۹۴</b><span>دسته‌بندی</span></div>
+  </div>
+</div></section>
+
+<section class="band" id="features"><div class="wrap">
+  <div class="sec-head"><h2>هر شبکه‌ای که بگی، اینجاست</h2><p>خبری، فیلم، ورزشی، موسیقی، کودک — از تقریباً همه‌ی کشورهای دنیا، در یک اپ.</p></div>
+  <div class="cards">
+    <article class="card"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg></div><h3>جستجو در همه‌ی شبکه‌ها</h3><p>بین همه‌ی شبکه‌ها و هر ۱۹۴ دسته با هم بگرد؛ لازم نیست حدس بزنی شبکه مال کدوم کشوره.</p></article>
+    <article class="card"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 12h4M7 15.5h7M14.5 12H17" stroke-linecap="round"/></svg></div><h3>زیرنویس زنده</h3><p>زیرنویس هم‌زمان روی خود دستگاه ساخته می‌شه؛ زبان شبکه رو انتخاب کن، اندازه رو تنظیم کن، حتی ترجمه به انگلیسی بگیر.</p></article>
+    <article class="card"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/></svg></div><h3>ضبط برنامه</h3><p>هر شبکه‌ای رو ضبط کن و فایلش رو نگه دار. ضبط کاملاً روی دستگاه خودت انجام می‌شه.</p></article>
+    <article class="card"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5l-7-4.6A4.6 4.6 0 0 1 12 9.4a4.6 4.6 0 0 1 7 6.5z" stroke-linejoin="round"/></svg></div><h3>علاقه‌مندی‌ها</h3><p>شبکه‌های محبوبت رو ستاره‌دار کن و دفعه‌ی بعد با یک ضربه پیداشون کن.</p></article>
+    <article class="card"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9z"/></svg></div><h3>پنج زبان</h3><p>اپ به فارسی، انگلیسی، عربی، چینی و روسی حرف می‌زنه.</p></article>
+    <article class="card"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>کاملاً متن‌باز</h3><p>کد کامل پروژه در گیت‌هاب عمومیه. بررسی‌ش کن، مشارکت کن، یا خودت اجراش کن.</p></article>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sec-head"><h2>سه قدم تا پخش زنده</h2></div>
+  <div class="steps">
+    <div class="step"><h3>وب‌اپ رو باز کن</h3><p>دکمه‌ی تماشا رو بزن؛ اپ مستقیم توی مرورگر باز می‌شه و چیزی نصب نمی‌شه.</p></div>
+    <div class="step"><h3>شبکه رو انتخاب کن</h3><p>بر اساس کشور بگرد یا جستجو کن، بعد روی شبکه بزن تا زنده پخش بشه.</p></div>
+    <div class="step"><h3>علاقه‌مندی‌ها رو نگه دار</h3><p>شبکه‌های محبوبت رو ستاره‌دار کن تا همیشه دم دست باشن.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="devices"><div class="wrap">
+  <div class="sec-head"><h2>روی هر دستگاهی که داری</h2><p>مرورگر، اندروید، آیفون یا تلویزیون — یک حساب هم لازم نیست.</p></div>
+  <div class="devices">
+    <a class="device" href="https://mahvareh-online.github.io/app/"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9z"/></svg></span><span><h3>تماشا در مرورگر</h3><p>بدون نصب، روی هر گوشی و کامپیوتر.</p></span><span class="go">←</span></a>
+    <a class="device" href="https://github.com/mahvareh-online/mahvareh-online/releases/latest/download/mahvareh-online.apk"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2" stroke-linecap="round"/></svg></span><span><h3>اپ اندروید</h3><p>دانلود مستقیم APK، برای گوشی و تبلت.</p></span><span class="go">←</span></a>
+    <a class="device" href="https://mahvareh-online.github.io/app/?install=ios"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2" stroke-linecap="round"/></svg></span><span><h3>نصب روی iOS</h3><p>به صفحه‌ی اصلی آیفون اضافه‌ش کن.</p></span><span class="go">←</span></a>
+    <a class="device" href="https://github.com/mahvareh-online/mahvareh-online/releases/latest/download/mahvareh-online.apk"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M9 21h6M12 17.5V21" stroke-linecap="round"/></svg></span><span><h3>اپ Android TV</h3><p>همان اپ، روی تلویزیون اندرویدی با ریموت.</p></span><span class="go">←</span></a>
+    <a class="device" href="https://mahvareh-online.github.io/tv/"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M9 21h6M12 17.5V21" stroke-linecap="round"/></svg></span><span><h3>نسخه‌ی وب تلویزیون</h3><p>برای تلویزیون‌های سامسونگ و بقیه، توی مرورگر تلویزیون.</p></span><span class="go">←</span></a>
+    <a class="device" href="https://github.com/mahvareh-online/mahvareh-online"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><h3>کد منبع در گیت‌هاب</h3><p>رایگان و متن‌باز، با مجوز آزاد.</p></span><span class="go">←</span></a>
+  </div>
+</div></section>
+
+<section class="faq" id="faq"><div class="wrap">
+  <div class="sec-head"><h2>سؤال‌های پرتکرار</h2></div>
+  <details><summary>ماهواره آنلاین چیه و چطور کار می‌کنه؟</summary><p>ماهواره آنلاین یعنی تماشای شبکه‌های ماهواره‌ای از طریق اینترنت، بدون دیش و رسیور. کافیه وب‌اپ رو باز کنی، یه شبکه رو انتخاب کنی و مستقیم توی مرورگر تماشا کنی.</p></details>
+  <details><summary>ماهواره آنلاین واقعاً رایگانه؟</summary><p>بله. کاملاً رایگانه — بدون اشتراک، بدون دوره‌ی آزمایشی، بدون هزینه‌ی پنهان. پروژه متن‌بازه و روی زیرساخت رایگان اجرا می‌شه.</p></details>
+  <details><summary>به دیش ماهواره نیاز دارم؟</summary><p>نه. شبکه‌ها از طریق اینترنت و مستقیم توی مرورگر پخش می‌شن. فقط به اینترنت نیاز داری — بدون دیش، بدون رسیور، بدون آنتن.</p></details>
+  <details><summary>روی چه دستگاه‌هایی کار می‌کنه؟</summary><p>روی هر دستگاهی که مرورگر داشته باشه — گوشی، تبلت و کامپیوتر، آیفون و اندروید. برای اندروید و Android TV اپ هم هست.</p></details>
+  <details><summary>قانونیه؟</summary><p>این اپ استریم‌های زنده‌ی عمومی رو از دایرکتوری‌های عمومی IPTV (مثل iptv-org) لیست می‌کنه. خودش ویدیو میزبانی نمی‌کنه؛ پخش مستقیم از دستگاه تو به منبع استریمه.</p></details>
+  <details><summary>چرا یه شبکه پخش نمی‌شه؟</summary><p>بعضی استریم‌ها فقط از بعضی کشورها قابل دسترسی‌ان، یا پخش‌کننده اون‌ها رو حذف کرده. شبکه‌های مرده به‌مرور حذف می‌شن؛ اگر شبکه‌ای خرابه، از داخل اپ گزارش بده.</p></details>
+</div></section>
+
+
+
+<section class="sponsors" id="sponsors"><div class="wrap"><div class="box">
+  <h2>اسپانسرهای ما</h2>
+  <div class="sponsor-grid" id="sponsorGrid">
+    <a class="sponsor-card" href="https://t.me/ai_ba_reza_tg" target="_blank" rel="sponsored noopener"><b>جای اسپانسر شما اینجاست</b><span>برندت رو به ده‌ها هزار بیننده نشون بده، کارت اسپانسر وسط لیست شبکه‌ها، روی گوشی و تلویزیون. حداکثر ۳ اسپانسر.</span><span class="sponsor-cta">برای رزرو پیام بده</span></a>
+  </div>
+</div></div></section>
+
+<section class="donate" id="donate"><div class="wrap"><div class="box">
+  <h2>حمایت از ماهواره آنلاین</h2>
+  <p class="lead">ماهواره آنلاین همیشه رایگانه و رایگان می‌مونه. اگه دوست داشتی، می‌تونی داوطلبانه از ادامه‌ی توسعه‌ش حمایت کنی — هیچ اجباری نیست و هیچ قابلیتی پشت پرداخت نیست.</p>
+  <details><summary>نمایش آدرس‌های حمایت</summary>
+    <div class="drow"><div class="who"><b>تون (TON)</b></div><code>UQBF_lHUaChxVW1ALJOXAAxTezTh0wdnDpPPfYeHxghbaHir</code><button type="button" class="dcopy" data-copy="UQBF_lHUaChxVW1ALJOXAAxTezTh0wdnDpPPfYeHxghbaHir" data-done="کپی شد ✓">کپی</button></div>
+    <div class="drow"><div class="who"><b>اتریوم و شبکه‌های EVM</b><span>Ethereum · BNB Chain · Hyperliquid · Arc · Robinhood Chain · Base · Arbitrum · Optimism · Monad · Polygon · Avalanche</span></div><code>0x07b52D276215E77962F3C994B1C5c5E829D88231</code><button type="button" class="dcopy" data-copy="0x07b52D276215E77962F3C994B1C5c5E829D88231" data-done="کپی شد ✓">کپی</button></div>
+    <div class="drow"><div class="who"><b>سولانا</b></div><code>DcKQymDJstLBWZjLNrdFibtmGgax4YkJM52pmM2Si42G</code><button type="button" class="dcopy" data-copy="DcKQymDJstLBWZjLNrdFibtmGgax4YkJM52pmM2Si42G" data-done="کپی شد ✓">کپی</button></div>
+    <div class="drow"><div class="who"><b>بیت‌کوین</b></div><code>bc1plw30ju7p042yevgrdrjf27apskfpyczmf2g743u7e53wgurk4xhsjwczk3</code><button type="button" class="dcopy" data-copy="bc1plw30ju7p042yevgrdrjf27apskfpyczmf2g743u7e53wgurk4xhsjwczk3" data-done="کپی شد ✓">کپی</button></div>
+    <div class="drow"><div class="who"><b>لایت‌کوین</b></div><code>ltc1pq3gp6fsf7v4spph3dkz8jlml0cvw2g4l699qwzvsxkqmh4twm0lqc8yszu</code><button type="button" class="dcopy" data-copy="ltc1pq3gp6fsf7v4spph3dkz8jlml0cvw2g4l699qwzvsxkqmh4twm0lqc8yszu" data-done="کپی شد ✓">کپی</button></div>
+    <div class="drow"><div class="who"><b>بیت‌کوین کش</b></div><code>qp09n7y2564urmc6ucrf80hvr8gv668gwckp0xxuq7</code><button type="button" class="dcopy" data-copy="qp09n7y2564urmc6ucrf80hvr8gv668gwckp0xxuq7" data-done="کپی شد ✓">کپی</button></div>
+    <div class="drow"><div class="who"><b>دوج‌کوین</b></div><code>DBnhm3h44wDZCpMvBHULbwG87iMi2uf7gt</code><button type="button" class="dcopy" data-copy="DBnhm3h44wDZCpMvBHULbwG87iMi2uf7gt" data-done="کپی شد ✓">کپی</button></div>
+    <div class="drow"><div class="who"><b>ترون</b></div><code>TGn5EoNHrLDdG57VvxH99V9HX6iQesbQac</code><button type="button" class="dcopy" data-copy="TGn5EoNHrLDdG57VvxH99V9HX6iQesbQac" data-done="کپی شد ✓">کپی</button></div>
+    <div class="drow"><div class="who"><b>کارت بانکی ایران (کارت‌به‌کارت)</b><span>رضا شاکری</span></div><code>6219 8618 0808 5970</code><button type="button" class="dcopy" data-copy="6219861808085970" data-done="کپی شد ✓">کپی</button></div>
+    <p class="note">هر شبکه، ارز خودش و توکن‌های روی همان شبکه را پشتیبانی می‌کند. آدرس‌های EVM در همه شبکه‌های سازگار با اتریوم یکی است.</p>
+  </details>
+</div></div></section>
+
+<section class="closing"><div class="wrap">
+  <h2>دیش رو بذار کنار.<br><span class="red">تماشا رو شروع کن.</span></h2>
+  <p>۲۰٬۰۰۰+ شبکه‌ی زنده، رایگان، همین حالا توی مرورگرت.</p>
+  <a class="btn btn-red" href="https://mahvareh-online.github.io/app/"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>تماشا آنلاین</a>
+</div></section>
+</main>
+
+<footer><div class="wrap foot">
+  <a class="brand" href="https://mahvareh-online.github.io/"><img src="app/icon-192.png" alt="" width="30" height="30" style="border-radius:8px">ماهواره آنلاین</a>
+  <nav aria-label="پیوندهای پایین صفحه">
+    <a href="https://mahvareh-online.github.io/app/">وب‌اپ</a>
+    <a href="https://mahvareh-online.github.io/tv/">نسخه‌ی تلویزیون</a>
+    <a href="https://github.com/mahvareh-online/mahvareh-online">گیت‌هاب</a>
+  </nav>
+  <span class="sp">رایگان و متن‌باز — برای همه، همه‌جا.</span>
+</div></footer>
+<script>
+(function(){var s=document.querySelector('.lang-switch');if(!s)return;var b=s.querySelector('.lang-btn');
+function close(){s.classList.remove('open');b.setAttribute('aria-expanded','false')}
+b.addEventListener('click',function(e){e.stopPropagation();var o=s.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false')});
+document.addEventListener('click',function(e){if(!s.contains(e.target))close()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){close();b.focus()}});})();
+</script>
+<script>
+(function(){var els=[].slice.call(document.querySelectorAll('.stat b[data-count]'));if(!els.length)return;
+var lang=document.documentElement.lang||'en';
+var loc={fa:'fa-IR',ar:'ar-u-nu-latn',zh:'zh-CN',ru:'ru-RU',en:'en-US'}[lang]||'en-US';
+var fmt;try{fmt=new Intl.NumberFormat(loc)}catch(e){fmt=new Intl.NumberFormat('en-US')}
+var done=false;
+function render(el,v){var s=fmt.format(Math.round(v));var p=el.getAttribute('data-plus');
+ el.textContent=p==='pre'?'+'+s:p==='post'?s+'+':s}
+function finish(){done=true;els.forEach(function(el){render(el,+el.dataset.count)})}
+var inst=document.querySelector('.stat b[data-installs]');
+if(inst&&window.fetch){fetch('https://mahvareh-online.reza-shakeri.workers.dev/stats.json')
+ .then(function(r){return r.ok?r.json():null})
+ .then(function(d){if(d&&d.totalUsers>0){inst.dataset.count=d.totalUsers;if(done)render(inst,d.totalUsers)}})
+ .catch(function(){})}
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduce||!('IntersectionObserver' in window)){finish();return}
+var io=new IntersectionObserver(function(en){if(!en[0].isIntersecting)return;io.disconnect();
+ var t0=null,D=1400;
+ function frame(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/D);var e=1-Math.pow(1-k,3);
+  els.forEach(function(el){render(el,(+el.dataset.count)*e)});
+  if(k<1)requestAnimationFrame(frame);else finish()}
+ requestAnimationFrame(frame)},{threshold:.35});
+io.observe(document.querySelector('.stats'));})();
+</script>
+
+<script>
+(function(){[].slice.call(document.querySelectorAll('.dcopy')).forEach(function(b){
+ b.addEventListener('click',function(){
+  var v=b.getAttribute('data-copy'),done=b.getAttribute('data-done'),orig=b.textContent;
+  function ok(){b.textContent=done;setTimeout(function(){b.textContent=orig},1800)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(ok).catch(function(){fallback()})}
+  else fallback();
+  function fallback(){var t=document.createElement('textarea');t.value=v;t.style.position='fixed';t.style.opacity='0';
+   document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){}t.remove()}
+ });});})();
+</script>
+
+<script>
+(function(){var g=document.getElementById('sponsorGrid');if(!g||!window.fetch)return;
+fetch('app/sponsors.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){
+ if(!d||!Array.isArray(d.sponsors))return;
+ var today=new Date().toISOString().slice(0,10);
+ var list=d.sponsors.filter(function(s){return s&&s.name&&s.url&&(!s.until||s.until>=today)}).slice(0,3);
+ if(!list.length)return;
+ g.innerHTML='';
+ list.forEach(function(s){var a=document.createElement('a');a.className='sponsor-card';
+  a.href=s.url;a.target='_blank';a.rel='sponsored noopener';
+  if(s.logo){var i=document.createElement('img');i.src=s.logo;i.alt='';i.loading='lazy';a.appendChild(i)}
+  var b=document.createElement('b');b.textContent=s.name;a.appendChild(b);
+  if(s.text){var sp=document.createElement('span');sp.textContent=s.text;a.appendChild(sp)}
+  g.appendChild(a)});}).catch(function(){})})();
+</script>
+</body>
+</html>
